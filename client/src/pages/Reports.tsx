@@ -95,33 +95,34 @@ export default function Reports() {
             ))}
           </div>
 
+          {(() => {
+            const sentimentBd = data.sentimentBreakdown as Record<string, number> | undefined;
+            const statusCnt = data.statusCount as Record<string, number> | undefined;
+            return (
           <div className="grid-2 mb-16">
-            {data.sentimentBreakdown && (
-              <div className="card">
-                <div style={{ fontWeight: 600, marginBottom: 12 }}>Sentiment Breakdown</div>
-                {Object.entries(data.sentimentBreakdown as Record<string, number>).map(([label, count]) => (
-                  <div key={label} className="flex-between mb-8">
-                    <span style={{ fontSize: 13 }}>{label.replace(/_/g, ' ')}</span>
-                    <span style={{ fontWeight: 600 }}>{count}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {data.statusCount && (
-              <div className="card">
-                <div style={{ fontWeight: 600, marginBottom: 12 }}>Status Breakdown</div>
-                {Object.entries(data.statusCount as Record<string, number>).map(([status, count]) => (
-                  <div key={status} className="flex-between mb-8">
-                    <span className={`badge badge-${status.toLowerCase()}`}>{status.replace(/_/g, ' ')}</span>
-                    <span style={{ fontWeight: 600 }}>{count}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="card">
+              <div style={{ fontWeight: 600, marginBottom: 12 }}>Sentiment Breakdown</div>
+              {sentimentBd && Object.entries(sentimentBd).map(([label, count]) => (
+                <div key={label} className="flex-between mb-8">
+                  <span style={{ fontSize: 13 }}>{label.replace(/_/g, ' ')}</span>
+                  <span style={{ fontWeight: 600 }}>{count}</span>
+                </div>
+              ))}
+            </div>
+            <div className="card">
+              <div style={{ fontWeight: 600, marginBottom: 12 }}>Status Breakdown</div>
+              {statusCnt && Object.entries(statusCnt).map(([status, count]) => (
+                <div key={status} className="flex-between mb-8">
+                  <span className={`badge badge-${status.toLowerCase()}`}>{status.replace(/_/g, ' ')}</span>
+                  <span style={{ fontWeight: 600 }}>{count}</span>
+                </div>
+              ))}
+            </div>
           </div>
+            );
+          })()}
 
-          {data.categoryCount && (
+          {(data.categoryCount as Record<string, number> | undefined) && (
             <div className="card">
               <div style={{ fontWeight: 600, marginBottom: 12 }}>Top Categories</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 }}>

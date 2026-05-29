@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Feedback, FeedbackStatus } from '../../types';
-import { acknowledgeFeedback, assignFeedback, escalateFeedback, resolveFeedback } from '../../api/feedback';
+import { updateFeedbackStatus, assignFeedback, escalateFeedback, resolveFeedback } from '../../api/feedback';
 
 interface ResolutionPanelProps {
   feedback: Feedback;
@@ -21,7 +21,7 @@ export default function ResolutionPanel({ feedback, onUpdated }: ResolutionPanel
     try {
       let updated: Feedback;
       if (action === 'acknowledge') {
-        updated = await acknowledgeFeedback(feedback.id, 'admin');
+        updated = await updateFeedbackStatus(feedback.id, 'ACKNOWLEDGED', '', 'admin');
       } else if (action === 'assign') {
         updated = await assignFeedback(feedback.id, dept, assignedTo, notes);
       } else if (action === 'escalate') {
