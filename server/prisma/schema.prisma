@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  phone     String
+  createdAt DateTime @default(now())
+  providers       Provider[]
+  feedbacks       Feedback[]
+  surveyTemplates SurveyTemplate[]
+  reports         ReportSnapshot[]
+  anomalyAlerts   AnomalyAlert[]
+}
+
+model Provider {
+  id           String   @id @default(cuid())
+  clinicId     String
+  clinic       Clinic   @relation(fields: [clinicId], references: [id])
+  name         String
+  role         String
+  department   String
+  email        String   @unique
+  createdAt    DateTime @default(now())
+  feedbacks    Feedback[]
+  coachingLogs CoachingLog[]
+}
+
+model Patient {
+  id            String   @id @default(cuid())
+  clinicId      String
+  externalRef   String?
+  email         String?
+  phone         String?
+  loyaltyPoints Int      @default(0)
+  createdAt     DateTime @default(now())
+  feedbacks       Feedback[]
+  surveyResponses SurveyResponse[]
+}
+
+model ProcedureType {
+  id       String     @id @default(cuid())
+  name     String
+  category String
+  feedbacks Feedback[]
+}
+
+model SurveyTemplate {
+  id         String   @id @default(cuid())
+  clinicId   String
+  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  name       String
+  touchpoint String
+  channel    String
+  questions  String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  responses  SurveyResponse[]
+  tokens     SurveyToken[]
+}
+
+model SurveyToken {
+  id         String    @id @default(cuid())
+  templateId String
+  template   SurveyTemplate @relation(fields: [templateId], references: [id])
+  patientId  String?
+  touchpoint String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model SurveyResponse {
+  id          String   @id @default(cuid())
+  templateId  String
+  template    SurveyTemplate @relation(fields: [templateId], references: [id])
+  patientId   String?
+  patient     Patient? @relation(fields: [patientId], references: [id])
+  answers     String
+  submittedVia String
+  submittedAt  DateTime @default(now())
+  ipAddress   String?
+  feedback    Feedback?
+}
+
+model Feedback {
+  id               String   @id @default(cuid())
+  clinicId         String
+  clinic           Clinic   @relation(fields: [clinicId], references: [id])
+  patientId        String?
+  patient          Patient? @relation(fields: [patientId], references: [id])
+  surveyResponseId String?  @unique
+  surveyResponse   SurveyResponse? @relation(fields: [surveyResponseId], references: [id])
+  providerId       String?
+  provider         Provider? @relation(fields: [providerId], references: [id])
+  procedureTypeId  String?
+  procedureType    ProcedureType? @relation(fields: [procedureTypeId], references: [id])
+
+  touchpoint     String
+  channel        String
+  categories     String
+  severity       String   @default("LOW")
+  status         String   @default("NEW")
+
+  npsScore       Int?
+  overallRating  Int?
+  rawText        String?
+  sentimentScore Float?
+  sentimentLabel String?
+
+  assignedDept   String?
+  assignedTo     String?
+  slaDeadline    DateTime?
+  slaBreached    Boolean  @default(false)
+
+  receivedAt     DateTime @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+
+  workflowEvents  WorkflowEvent[]
+  communications  Communication[]
+  coachingLogs    CoachingLog[]
+}
+
+model WorkflowEvent {
+  id          String   @id @default(cuid())
+  feedbackId  String
+  feedback    Feedback @relation(fields: [feedbackId], references: [id])
+  eventType   String
+  fromStatus  String?
+  toStatus    String?
+  performedBy String?
+  notes       String?
+  metadata    String?
+  createdAt   DateTime @default(now())
+}
+
+model Communication {
+  id           String   @id @default(cuid())
+  feedbackId   String
+  feedback     Feedback @relation(fields: [feedbackId], references: [id])
+  channel      String
+  type         String
+  recipientRef String?
+  subject      String?
+  body         String
+  sentAt       DateTime?
+  status       String   @default("PENDING")
+}
+
+model CoachingLog {
+  id                     String   @id @default(cuid())
+  feedbackId             String
+  feedback               Feedback @relation(fields: [feedbackId], references: [id])
+  providerId             String
+  provider               Provider @relation(fields: [providerId], references: [id])
+  triggeredBy            String
+  notes                  String?
+  acknowledgedByProvider Boolean  @default(false)
+  createdAt              DateTime @default(now())
+}
+
+model ReportSnapshot {
+  id          String   @id @default(cuid())
+  clinicId    String
+  clinic      Clinic   @relation(fields: [clinicId], references: [id])
+  period      String
+  startDate   DateTime
+  endDate     DateTime
+  data        String
+  generatedAt DateTime @default(now())
+}
+
+model AnomalyAlert {
+  id          String   @id @default(cuid())
+  clinicId    String
+  clinic      Clinic   @relation(fields: [clinicId], references: [id])
+  alertType   String
+  description String
+  threshold   Float
+  actual      Float
+  isResolved  Boolean  @default(false)
+  detectedAt  DateTime @default(now())
+  resolvedAt  DateTime?
+}
