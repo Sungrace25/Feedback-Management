@@ -129,8 +129,10 @@ router.patch('/:id/status', async (req: Request, res: Response, next: NextFuncti
       await closeFeedback(req.params.id, performedBy || 'admin');
     } else if (status === 'ESCALATED') {
       await escalateFeedback(req.params.id, notes || '', performedBy || 'admin');
+    } else if (status === 'IN_PROGRESS') {
+      await assignFeedback(req.params.id, req.body.dept || '', req.body.assignedTo, notes || '');
     } else {
-      await prisma.feedback.update({ where: { id: req.params.id }, data: { status } });
+      return res.status(400).json({ error: `Invalid or unsupported status transition: ${status}` });
     }
     const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: req.params.id } });
     res.json(feedback);

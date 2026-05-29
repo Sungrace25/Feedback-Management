@@ -30,7 +30,7 @@ export async function getDashboardKPIs(clinicId: string): Promise<DashboardKPIs>
     prisma.feedback.count({ where: { clinicId, severity: 'CRITICAL', status: { notIn: ['RESOLVED', 'CLOSED'] } } }),
     prisma.feedback.findMany({ where: { clinicId, npsScore: { not: null } }, select: { npsScore: true } }),
     prisma.feedback.findMany({
-      where: { clinicId, resolvedAt: { not: undefined } },
+      where: { clinicId, resolvedAt: { not: null } },
       select: { receivedAt: true, resolvedAt: true },
     }),
     prisma.feedback.aggregate({

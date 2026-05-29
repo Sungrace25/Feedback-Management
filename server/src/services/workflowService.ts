@@ -3,6 +3,7 @@ import { queueCommunication } from './notificationService';
 
 export async function acknowledgeFeedback(feedbackId: string, performedBy: string): Promise<void> {
   const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: feedbackId } });
+  if (feedback.status !== 'NEW') throw new Error(`Cannot acknowledge feedback in status: ${feedback.status}`);
   await prisma.feedback.update({
     where: { id: feedbackId },
     data: { status: 'ACKNOWLEDGED', acknowledgedAt: new Date() },
@@ -33,6 +34,7 @@ export async function assignFeedback(
   notes: string
 ): Promise<void> {
   const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: feedbackId } });
+  if (!['ACKNOWLEDGED', 'ESCALATED'].includes(feedback.status)) throw new Error(`Cannot assign feedback in status: ${feedback.status}`);
   await prisma.feedback.update({
     where: { id: feedbackId },
     data: { status: 'IN_PROGRESS', assignedDept: dept, assignedTo },
@@ -55,6 +57,7 @@ export async function escalateFeedback(
   performedBy: string
 ): Promise<void> {
   const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: feedbackId } });
+  if (!['ACKNOWLEDGED', 'IN_PROGRESS'].includes(feedback.status)) throw new Error(`Cannot escalate feedback in status: ${feedback.status}`);
   await prisma.feedback.update({
     where: { id: feedbackId },
     data: { status: 'ESCALATED' },
@@ -99,6 +102,7 @@ export async function resolveFeedback(
   performedBy: string
 ): Promise<void> {
   const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: feedbackId } });
+  if (!['IN_PROGRESS', 'ESCALATED'].includes(feedback.status)) throw new Error(`Cannot resolve feedback in status: ${feedback.status}`);
   await prisma.feedback.update({
     where: { id: feedbackId },
     data: { status: 'RESOLVED', resolvedAt: new Date() },
@@ -133,6 +137,7 @@ export async function resolveFeedback(
 
 export async function closeFeedback(feedbackId: string, performedBy: string): Promise<void> {
   const feedback = await prisma.feedback.findUniqueOrThrow({ where: { id: feedbackId } });
+  if (feedback.status !== 'RESOLVED') throw new Error(`Cannot close feedback in status: ${feedback.status}`);
   await prisma.feedback.update({
     where: { id: feedbackId },
     data: { status: 'CLOSED' },

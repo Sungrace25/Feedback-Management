@@ -333,7 +333,7 @@ async function main() {
     else if (daysAgo < 7) status = statuses[Math.floor(Math.random() * 4)];
     else status = statuses[Math.floor(Math.random() * 6)];
 
-    const slaBreached = triage.slaDeadline < new Date() && !['RESOLVED', 'CLOSED'].includes(status) && Math.random() < 0.2;
+    const slaBreached = triage.slaDeadline < new Date() && !['RESOLVED', 'CLOSED'].includes(status);
 
     const acknowledgedAt = ['ACKNOWLEDGED', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED', 'CLOSED'].includes(status)
       ? new Date(receivedAt.getTime() + Math.random() * 3600000 * 4)
